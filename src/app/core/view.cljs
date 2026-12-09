@@ -3,6 +3,8 @@
             [app.core.store :as store]
             [app.cursor :as cursor]
             [app.date-utils :as dates]
+            [app.empty-state :as empty-state]
+            [app.link :as link]
             [app.schedule :as schedule]
             [cljs.reader :as reader]
             [shadow.resource :as rc]))
@@ -15,11 +17,15 @@
 
 ;; ── Components ───────────────────────────────────────────────────────────────
 
-(defui task-button [{:keys [id name done? at-cursor? on-toggle]}]
+(defn done-through-title [done-through]
+  (str "Done-through: " (or done-through "none")))
+
+(defui task-button [{:keys [id name done? title at-cursor? on-toggle]}]
   ($ :button
      {:on-click #(on-toggle id)
       :aria-pressed done?
       :aria-label name
+      :title title
       :class (str "flex aspect-[2/1] w-full items-center justify-center "
                   "overflow-hidden rounded-2xl border-2 px-6 "
                   "cursor-pointer select-none touch-manipulation active:scale-[0.98] "
@@ -45,10 +51,6 @@
                 :style #js {:width "40px" :height "40px"}}
           ($ :path {:d "M5 9l7 7 7-7"})))))
 
-(defui empty-state []
-  ($ :p {:class "py-20 text-center text-[17px] font-medium italic text-muted tracking-wide text-inset"}
-     "You're on top :)"))
-
 (defui task-list [{:keys [categories by-category toggle cursor-id]}]
   (for [[cat label] categories
         :let [ts (by-category cat)]
@@ -56,9 +58,10 @@
     ($ :section {:key (str cat) :class "contents"}
        ($ :h2 {:class "px-1 text-left text-[15px] font-semibold uppercase tracking-[0.2em] text-heading"}
           label)
-       (for [{:keys [id name done?]} ts]
+       (for [{:keys [id name done? done-through]} ts]
          ($ task-button {:key id :id id :name name
                          :done? done?
+                         :title (done-through-title done-through)
                          :at-cursor? (= id cursor-id)
                          :on-toggle toggle})))))
 
@@ -91,10 +94,11 @@
         content-ref (use-ref)
         more? (use-overflow? content-ref)
         by-category (group-by :category tasks)]
+    (link/use-open-link focused)
     ($ :<>
        ($ :div {:ref content-ref :class "flex w-full flex-col gap-4 px-1 py-2"}
           (if (empty? by-category)
-            ($ empty-state)
+            ($ empty-state/view)
             ($ task-list {:categories categories :by-category by-category
                           :toggle toggle :cursor-id cursor-id})))
        ($ scroll-cue {:show? more?}))))

@@ -30,7 +30,7 @@
                   :household {:week-odd {:thursday ["dishes"]}}}
         notes    {"gmail" {:name "Gmail inbox"}}  ; "dishes" has no definition → id fallback
         thursday (js/Date. 2026 5 18)]            ; 2026-06-18: week-odd Thursday
-    (is (= [{:category :digital   :id "gmail"  :name "Gmail inbox" :done? true}
-            {:category :household :id "dishes" :name "dishes"      :done? false}]
+    (is (= [{:category :digital   :id "gmail"  :name "Gmail inbox" :done? true  :done-through "2026-06-18"}
+            {:category :household :id "dishes" :name "dishes"      :done? false :done-through nil}]
            (store/select {:completions {"gmail" "2026-06-18"} :outbox #{"gmail"}}
                          schedule notes thursday [:digital :household])))))
