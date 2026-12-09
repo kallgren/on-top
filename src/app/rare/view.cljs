@@ -171,8 +171,8 @@
                   (cond
                     (and (:due? row) at-cursor?) (str "bg-red-500/14 " cursor/cursor-ring " ")
                     (:due? row)                  "bg-red-500/8 hover:bg-red-500/14 "
-                    at-cursor?                   (str "bg-page " cursor/cursor-ring " ")
-                    :else                        "hover:bg-page "))}
+                    at-cursor?                   (str "bg-page dark:bg-edge/40 " cursor/cursor-ring " ")
+                    :else                        "hover:bg-page dark:hover:bg-edge/40 "))}
      ($ :div {:class "wide:hidden"}
         ($ task-row-mobile {:row row :on-toggle on-toggle}))
      ($ :div {:class "hidden wide:block"}
