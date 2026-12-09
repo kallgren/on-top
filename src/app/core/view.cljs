@@ -17,11 +17,15 @@
 
 ;; ── Components ───────────────────────────────────────────────────────────────
 
-(defui task-button [{:keys [id name done? at-cursor? on-toggle]}]
+(defn done-through-title [done-through]
+  (str "Done-through: " (or done-through "none")))
+
+(defui task-button [{:keys [id name done? title at-cursor? on-toggle]}]
   ($ :button
      {:on-click #(on-toggle id)
       :aria-pressed done?
       :aria-label name
+      :title title
       :class (str "flex aspect-[2/1] w-full items-center justify-center "
                   "overflow-hidden rounded-2xl border-2 px-6 "
                   "cursor-pointer select-none touch-manipulation active:scale-[0.98] "
@@ -54,9 +58,10 @@
     ($ :section {:key (str cat) :class "contents"}
        ($ :h2 {:class "px-1 text-left text-[15px] font-semibold uppercase tracking-[0.2em] text-heading"}
           label)
-       (for [{:keys [id name done?]} ts]
+       (for [{:keys [id name done? done-through]} ts]
          ($ task-button {:key id :id id :name name
                          :done? done?
+                         :title (done-through-title done-through)
                          :at-cursor? (= id cursor-id)
                          :on-toggle toggle})))))
 

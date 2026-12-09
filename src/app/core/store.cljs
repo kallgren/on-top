@@ -25,7 +25,9 @@
 (defn select [{:keys [completions]} schedule notes today category-keys]
   (let [today-key (iso-date today)]
     (for [{:keys [id] :as task} (notes/enrich notes (tasks/tasks-for schedule today category-keys))]
-      (assoc task :done? (boolean (covered? completions id today-key))))))
+      (assoc task
+             :done? (boolean (covered? completions id today-key))
+             :done-through (get completions id)))))
 
 ;; ── Wiring ───────────────────────────────────────────────────────────────────
 
