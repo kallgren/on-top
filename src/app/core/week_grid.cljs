@@ -3,10 +3,9 @@
    Schedule order, seven weekdays across and Categories down. Same Occurrences
    and the same Done-through store as the day face — no new persistence.
 
-   On trial. Entered with `w` on wide viewports, ephemeral, and a full-width
-   takeover while it is up: keyboard-only, gated at its own ~1100px threshold,
-   and not persisted, so a reload lands back on the daily buttons. Someone who
-   never presses `w` cannot reach it, which is why it needs no feature flag."
+   Entered with `w` on wide viewports: a keyboard-only, full-width takeover,
+   gated at its own ~1100px threshold and not persisted, so a reload lands back
+   on the daily buttons."
   (:require [uix.core :refer [defui defhook $ use-state use-effect use-callback]]
             [app.core.store :as core-store]
             [app.date-utils :refer [iso-date iso-week week-parity]]
