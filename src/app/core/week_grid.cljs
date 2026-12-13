@@ -8,6 +8,7 @@
    on the daily buttons."
   (:require [uix.core :refer [defui defhook $ use-state use-effect use-callback]]
             [app.core.store :as core-store]
+            [app.core.view :refer [done-through-title]]
             [app.date-utils :refer [iso-date iso-week week-parity]]
             [app.keybinding :as keybinding]
             [app.keymap :as keymap]
@@ -177,12 +178,13 @@
    as the Schedule too and not only as a state of completion. Done is the green
    fill plus a corner tick — the day face keeps its big ✓. Occurrences after
    today are inert: still readable as schedule, not claimable as coverage."
-  [{:keys [name done? future? on-click row col]}]
+  [{:keys [name done? future? title on-click row col]}]
   ($ :button
      {:on-click (when-not future? on-click)
       :disabled future?
       :aria-pressed done?
       :aria-label name
+      :title title
       :style #js {:gridRow row :gridColumn col}
       :class (str "relative flex aspect-[2/1] w-full items-center justify-center "
                   "overflow-hidden select-none rounded-xl border-2 px-2 "
@@ -226,6 +228,7 @@
                             :name (notes/name-for notes id)
                             :done? (boolean (core-store/covered? completions id key))
                             :future? (pos? (compare key today-key))
+                            :title (done-through-title (get completions id))
                             :on-click #(toggle id date)
                             :row (+ row j)
                             :col (+ 2 i)})))))))))
